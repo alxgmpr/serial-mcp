@@ -118,6 +118,27 @@ serial-mcp --profile core
 
 You can also set `SERIAL_MCP_TOOL_PROFILE=core` in the server environment.
 
+## One shared server for several clients
+
+By default each MCP client starts its own `serial-mcp` over stdio. To run a
+single server that every client shares (one owner for each serial port, and no
+extra process per session), start it with the streamable HTTP transport:
+
+```sh
+serial-mcp --transport streamable-http --port 8082
+```
+
+Then point clients at the URL instead of a command:
+
+```sh
+claude mcp add --scope user --transport http serial-mcp http://127.0.0.1:8082/mcp
+```
+
+The server binds to `127.0.0.1` by default (`--host`, or `SERIAL_MCP_HOST`).
+`SERIAL_MCP_TRANSPORT` and `SERIAL_MCP_PORT` set the other two options. Open
+sessions belong to the server, so a port one client opens shows up in every
+client's `serial_list_sessions`.
+
 ## Development
 
 No hardware is required to run the test suite:
