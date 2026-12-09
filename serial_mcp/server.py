@@ -1625,9 +1625,32 @@ def main(argv: list[str] | None = None):
         default=os.environ.get("SERIAL_MCP_TOOL_PROFILE", "full"),
         help="Tool set to expose (default: full; env: SERIAL_MCP_TOOL_PROFILE)",
     )
+    parser.add_argument(
+        "--transport",
+        choices=("stdio", "streamable-http"),
+        default=os.environ.get("SERIAL_MCP_TRANSPORT", "stdio"),
+        help=(
+            "MCP transport (default: stdio; env: SERIAL_MCP_TRANSPORT). Use streamable-http to run one "
+            "shared server that several clients connect to."
+        ),
+    )
+    parser.add_argument(
+        "--host",
+        default=os.environ.get("SERIAL_MCP_HOST", "127.0.0.1"),
+        help="Bind host for streamable-http (default: 127.0.0.1; env: SERIAL_MCP_HOST)",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=int(os.environ.get("SERIAL_MCP_PORT", "8082")),
+        help="Bind port for streamable-http (default: 8082; env: SERIAL_MCP_PORT)",
+    )
     args = parser.parse_args(argv)
     _apply_tool_profile(args.profile)
-    mcp.run()
+    if args.transport == "streamable-http":
+        mcp.run(transport="streamable-http", host=args.host, port=args.port)
+    else:
+        mcp.run()
 
 
 if __name__ == "__main__":
